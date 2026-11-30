@@ -1,14 +1,14 @@
-import { initMap } from './map/map.js'
-import { initMarker, getMarkerLatLng } from './map/markers.js'
+import { initMap, resetMap} from './map/map.js'
+import { initMarker, resetMarker } from './map/markers.js'
 
 
-const myMap = initMap();
-const map = document.getElementById('map');
+export const myMap = initMap();
+export const map = document.getElementById('map');
 const photo = document.getElementById('photo');
 
 initMarker(myMap);
 
-function swapPanels(){
+export function swapPanels(){
     map.classList.toggle('big');
     map.classList.toggle('small')
 
@@ -32,3 +32,13 @@ photo.addEventListener('click' , () => {
 
 const img = document.querySelector('#photo img')
 img.src ='assets/pinny.png';
+
+export function reset( myMap ){
+    if(map.classList.contains('small')){
+        swapPanels();
+    }
+
+    resetMarker();
+    resetMap();
+
+}

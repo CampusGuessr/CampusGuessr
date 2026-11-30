@@ -14,10 +14,15 @@
 	<main class="stage">	
 		<div id="map" class="panel small"></div>
 		<div id="photo" class="panel big"><img alt=""></div>
+		<div id="score" hidden>
+			<p>Distanz: <span id = "distanzDisplay" ></span></p>
+			<p>Points: <span id = "pointsDisplay"></span></p>
+		</div>
 	</main>
 
 	<aside class="controls">	
-		<button onclick="onGuess()", id="guess">Guess</button>
+		<button id="guess">Guess</button>
+		<button id="weiter" hidden >Weiter</button>
 		
 	</aside>
 
