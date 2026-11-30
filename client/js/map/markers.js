@@ -1,7 +1,10 @@
+
 import {Icon, Marker} from 'leaflet'
+import { roundOver } from '../buttons.js'
+
 let singleMarker;
 
-export function initMarker(map){
+export function initMarker(leafletMap){
 
     const pinnyIcon = new Icon({        
         iconUrl: 'assets/pinny.png',
@@ -9,11 +12,11 @@ export function initMarker(map){
         iconAnchor:   [19, 57], 
     })
 
-    map.on('click', function(e){
-        if(singleMarker){
+    leafletMap.on('click', function(e){
+        if(singleMarker && !roundOver && leafletMap.getContainer().classList.contains('big')){
             singleMarker.setLatLng(e.latlng)
-        } else{
-            singleMarker = new Marker((e.latlng),{icon: pinnyIcon}).addTo(map)
+        } else if (!roundOver && leafletMap.getContainer().classList.contains('big')){
+            singleMarker = new Marker((e.latlng),{icon: pinnyIcon}).addTo(leafletMap)
         }
     });
 }

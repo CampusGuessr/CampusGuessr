@@ -1,6 +1,7 @@
 import { initMap } from './map/map.js'
 import { initMarker, getMarkerLatLng } from './map/markers.js'
 
+
 const myMap = initMap();
 const map = document.getElementById('map');
 const photo = document.getElementById('photo');

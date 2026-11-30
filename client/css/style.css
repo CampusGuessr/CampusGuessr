@@ -37,3 +37,11 @@ body {
     grid-template-rows: 1fr auto;
 
 }
+
+button {
+    background-color: lightgrey;
+    padding: 7px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
