@@ -12,6 +12,7 @@ serde_json = { workspace = true }
 tokio = { workspace = true }
 tower-http = { workspace = true }
 fastrand = {workspace = true}
+campusguessr_db = { path = "crates/campusguessr_db" }
 
 [workspace]
 members = ["crates/campusguessr_db", "crates/db-admin"]
