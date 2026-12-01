@@ -1,8 +1,7 @@
 #![allow(dead_code)]
 use campusguessr_db::FileEntry;
-use campusguessr_db::{init_database, insert_file, load_all, open_admin, open_read_only};
+use campusguessr_db::{load_all, open_read_only};
 use std::path::Path;
-use std::path::PathBuf;
 
 const DB_PATH: &str = "campusguessr.db";
 const PHOTO_DIR: &str = "data/photos";
@@ -43,20 +42,20 @@ pub fn get_locations() -> Vec<Location> {
         .expect("Fotos konnten nicht geladen werden")
 }
 
-//Hilfsfunktion für Tests
-fn temp_db(name: &str) -> PathBuf {
-    let path = std::env::temp_dir().join(format!(
-        "campusguessr_server_{}_{}.db",
-        name,
-        std::process::id()
-    ));
-    let _ = std::fs::remove_file(&path);
-    path
-}
 #[cfg(test)]
 mod tests {
     use super::*;
-
+    use campusguessr_db::{init_database, insert_file, open_admin};
+    use std::path::PathBuf;
+    fn temp_db(name: &str) -> PathBuf {
+        let path = std::env::temp_dir().join(format!(
+            "campusguessr_server_{}_{}.db",
+            name,
+            std::process::id()
+        ));
+        let _ = std::fs::remove_file(&path);
+        path
+    }
     #[test]
     fn to_location_builds_path_and_coordinates() {
         let entry = FileEntry {
