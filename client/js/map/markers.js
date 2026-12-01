@@ -1,5 +1,5 @@
 
-import {Icon, Marker} from 'leaflet'
+import {Icon, Marker, Polyline} from 'leaflet'
 import { roundOver } from '../buttons.js'
 import { myMap } from '../main.js'
 export let singleMarker;

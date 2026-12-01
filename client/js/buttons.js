@@ -1,7 +1,8 @@
-import { getMarkerLatLng, setResultMarker} from './map/markers.js'
+import { getMarkerLatLng, setResultMarker, singleMarker, realMarker} from './map/markers.js'
 import { fakeResult } from './fakeResult.js'
 import { myMap, reset, map, swapPanels} from './main.js'
 import { resetMap } from './map/map.js';
+import {Polyline} from 'leaflet'
 
 
 const guess = document.getElementById('guess');
@@ -11,6 +12,7 @@ const distanzDisplay = document.getElementById('distanzDisplay');
 const pointsDisplay = document.getElementById('pointsDisplay');
 
 export let roundOver = false;
+let line;
 
 guess.addEventListener('click' , () => {
     if (getMarkerLatLng() !== null) {
@@ -27,8 +29,15 @@ guess.addEventListener('click' , () => {
         score.hidden    = false;
         guess.hidden    = true;
         
-        distanzDisplay.textContent = fakeResult.distance_in_meter;
+        distanzDisplay.textContent = fakeResult.distance_in_meters;
         pointsDisplay.textContent = fakeResult.points;
+
+        line = new Polyline ([singleMarker.getLatLng(), realMarker.getLatLng()], {
+            color: '#2563eb',
+            weight: 4,
+        
+
+        }).addTo(myMap)
 
     }
 })
@@ -36,6 +45,7 @@ guess.addEventListener('click' , () => {
 weiter.addEventListener('click' , () => {
     if (getMarkerLatLng() !== null && roundOver){
         reset(myMap);
+        myMap.removeLayer(line);
         roundOver = false;
 
         weiter.hidden    = true;
