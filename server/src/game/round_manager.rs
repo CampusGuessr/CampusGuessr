@@ -8,6 +8,10 @@ pub struct Round<'a> {
 }
 
 impl Round<'_> {
+    fn get_location(&self) -> &'_ Location {
+        self.location
+    }
+
     fn evaluate_guess(&self, guessed_coords: LatLng) -> GuessResults {
         scoring::evaluate_guess(self.location.coords, guessed_coords)
     }

@@ -90,21 +90,14 @@ mod test {
     #[test]
     fn test_point_calculation() {
         let well_within_max_dist = calculate_points(MAX_POINTS_DISTANCE / 2.0);
-        dbg!(well_within_max_dist);
         let just_within_max_dist = calculate_points(MAX_POINTS_DISTANCE * 0.99);
-        dbg!(just_within_max_dist);
         let just_outside_max_dist = calculate_points(MAX_POINTS_DISTANCE * 1.01);
-        dbg!(just_outside_max_dist);
         let well_outside_max_dist = calculate_points(
             MAX_POINTS_DISTANCE + ((MAX_POINTS_DISTANCE + ZERO_POINTS_DISTANCE) / 2.0),
         );
-        dbg!(well_outside_max_dist);
         let just_within_zero_dist = calculate_points(ZERO_POINTS_DISTANCE * 0.99);
-        dbg!(just_within_zero_dist);
         let just_outside_zero_dist = calculate_points(ZERO_POINTS_DISTANCE * 1.01);
-        dbg!(just_outside_zero_dist);
         let well_outside_zero_dist = calculate_points(ZERO_POINTS_DISTANCE * 2.0);
-        dbg!(well_outside_zero_dist);
 
         assert!(well_within_max_dist == MAX_POINTS);
         assert!(just_within_max_dist == MAX_POINTS);
