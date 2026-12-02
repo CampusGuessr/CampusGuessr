@@ -1,13 +1,11 @@
-use crate::game::round_manager::{self, Round, RoundManager};
 use crate::state::AppState;
-use axum::{Router, extract::State, response::Json, routing::get};
+use axum::{Router, extract::State, http::StatusCode, routing::get};
 use std::path::Path;
-use std::sync::Arc;
 use tower_http::services::ServeDir;
 
 pub fn app(state: AppState) -> Router {
     Router::new()
-        //        .route("/api/example", get(example_get_next_round))
+        .route("/api/example", get(goto_next_round))
         //pictures can be accessed in html by using /pictures/"name"
         .nest_service("/pictures", ServeDir::new("data/photos"))
         .with_state(state)
@@ -25,6 +23,13 @@ fn require_client_dir() -> &'static Path {
     path
 }
 
-//async fn get_next_round(State(state): State<Arc<AppState>>) -> Json<Round<'_>> {
-//    state.roundmanager.
-//}
+async fn goto_next_round(State(state): State<AppState>) -> StatusCode {
+    state
+        .roundmanager
+        .lock()
+        .expect("Roundmanager locked somewhere else")
+        .get_next_round()
+        .ok_or(StatusCode::NOT_FOUND)
+        .unwrap();
+    StatusCode::NO_CONTENT
+}
