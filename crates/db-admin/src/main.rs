@@ -1,4 +1,6 @@
-use campusguessr_db::{init_database, insert_file, load_all, open_admin, open_read_only};
+use campusguessr_db::{
+    delete_file, init_database, insert_file, load_all, open_admin, open_read_only,
+};
 use std::path::Path;
 
 const DB_PATH: &str = "campusguessr.db";
@@ -12,6 +14,9 @@ enum Command {
         file_name: String,
         latitude: f64,
         longitude: f64,
+    },
+    Remove {
+        id: i64,
     },
 }
 
@@ -34,6 +39,17 @@ fn parse_args(args: &[String]) -> Result<Command, String> {
                 latitude,
                 longitude,
             })
+        }
+        Some("remove") => {
+            if args.len() < 2 {
+                return Err(
+                    "Remove braucht ein Argument. Aufruf wie: remove <id> erwartet.".to_string(),
+                );
+            }
+            let id: i64 = args[1]
+                .parse()
+                .map_err(|_| format!("id erwartet, {:?} erhalten", args[1]))?;
+            Ok(Command::Remove { id })
         }
         Some(other) => Err(format!(
             "Eingegebener Befehl {other} nicht gültig, nur init, list und add gültig"
@@ -91,6 +107,22 @@ fn run(command: Command) -> Result<(), String> {
                 "Die Datei {} mit der id {} wurde in die Datenbank eingefügt",
                 file_name, id
             );
+            Ok(())
+        }
+        Command::Remove { id } => {
+            if !Path::new(DB_PATH).exists() {
+                return Err(format!(
+                    "Datenbank mit dem Pfad {} existiert nicht",
+                    DB_PATH
+                ));
+            }
+            let conn = open_admin(Path::new(DB_PATH)).map_err(|error| error.to_string())?;
+            let deleted = delete_file(&conn, id)
+                .map_err(|error| format!("Löschen nicht möglich: {error}"))?;
+            if !deleted {
+                return Err(format!("Kein Eintrag mit id {id}"));
+            }
+            println!("Eintrag mit id {id} gelöscht");
             Ok(())
         }
     }
@@ -205,6 +237,39 @@ mod tests {
         assert!(
             matches!(&result, Err(message) if message.contains("xyz")),
             "Err mit dem Wort xyz erwartet, {:?} erhalten",
+            result
+        );
+    }
+    #[test]
+    fn parse_remove() {
+        let args = vec!["remove".to_string(), "3".to_string()];
+        let result = parse_args(&args);
+        assert_eq!(
+            result,
+            Ok(Command::Remove { id: 3 }),
+            "Ok(Remove) erwartet, {:?} erhalten",
+            result
+        );
+    }
+
+    #[test]
+    fn parse_remove_without_id() {
+        let args = vec!["remove".to_string()];
+        let result = parse_args(&args);
+        assert!(
+            matches!(&result, Err(message) if message.contains("<id>")),
+            "Err mit Aufrufhinweis erwartet, {:?} erhalten",
+            result
+        );
+    }
+
+    #[test]
+    fn parse_remove_with_non_numeric_id() {
+        let args = vec!["remove".to_string(), "abc".to_string()];
+        let result = parse_args(&args);
+        assert!(
+            matches!(&result, Err(message) if message.contains("abc")),
+            "Err mit dem Wort abc erwartet, {:?} erhalten",
             result
         );
     }

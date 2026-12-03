@@ -1,5 +1,6 @@
 /target
 *.db
+!campusguessr.db
 *.db-journal
 .env
 .DS_Store
