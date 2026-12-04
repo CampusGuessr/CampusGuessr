@@ -6,8 +6,12 @@ const METERS_PER_DEGREE_LAT: f64 = 114527.0;
 const METERS_PER_DEGREE_LNG: f64 = 74383.0;
 
 const MAX_POINTS: usize = 5000;
+
 const MAX_POINTS_DISTANCE: f64 = 15.0;
 const ZERO_POINTS_DISTANCE: f64 = 5000.0;
+
+// Assert that the distances make sense
+const _: () = assert!(MAX_POINTS_DISTANCE < ZERO_POINTS_DISTANCE);
 
 pub struct GuessResults {
     distance_in_meters: f64,
@@ -38,12 +42,10 @@ fn calculate_points(distance_in_meters: f64) -> usize {
     }
 }
 
-// Formula from: https://latb.io/geoguessr/articles/the-maths
+// Formula derived from: https://latb.io/geoguessr/articles/the-maths
 fn point_curve(distance: f64) -> usize {
-    // A value so guesses farther than ZERO_POINTS_DISTANCE will be less than 1
-    let reference_distance: f64 = -10.0 * ZERO_POINTS_DISTANCE / (1.0 / MAX_POINTS as f64).ln();
-
-    (MAX_POINTS as f64 * (-10.0 * distance / reference_distance).exp()).floor() as usize
+    (1.0 / (MAX_POINTS as f64).powf(distance / (ZERO_POINTS_DISTANCE - MAX_POINTS_DISTANCE) - 1.0))
+        as usize
 }
 
 #[cfg(test)]
