@@ -1,7 +1,6 @@
 import {Map as LeafletMap, TileLayer, LatLngBounds} from 'leaflet'
 import { myMap } from '../main.js';
 
-
 const lmuCoordinaten = [48.1505, 11.5810];
 
 export function initMap(){
@@ -21,8 +20,6 @@ export function initMap(){
         
     });
     
-    
-
     new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'

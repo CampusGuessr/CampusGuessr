@@ -1,5 +1,3 @@
-let currentRoundID = null;
-
 async function startRound()  {
     const response = await fetch("/api/current_round");
     const data = await response.json();
@@ -33,8 +31,8 @@ async function submitGuess(lat, lng) {
         },
 
         body: JSON.stringify({
-            guess_lat: lat,
-            guess_lng: lng,
+            lat: lat,
+            lng: lng,
         }),
     });
 
@@ -43,8 +41,7 @@ async function submitGuess(lat, lng) {
         return;
     }
 
-    const result = await response.json();//TODO
+    const result = await response.json();
     return result;
 
 }
-

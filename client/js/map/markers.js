@@ -2,6 +2,7 @@
 import {Icon, Marker} from 'leaflet'
 import { roundOver } from '../buttons.js'
 import { myMap } from '../main.js'
+
 export let singleMarker;
 export let realMarker;
 
@@ -30,8 +31,8 @@ export function getMarkerLatLng(){
     }
 }
 
-export function setResultMarker( {real}, myMap){
-    realMarker = new Marker([real.lat, real.lng] , {icon: pinnyIcon}).addTo(myMap)
+export function setResultMarker( ResultCoordinate, myMap ){
+    realMarker = new Marker( ResultCoordinate, {icon: pinnyIcon}).addTo(myMap)
 }
 
 export function resetMarker(){

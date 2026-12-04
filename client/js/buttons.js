@@ -1,8 +1,8 @@
 import { getMarkerLatLng, setResultMarker, singleMarker, realMarker} from './map/markers.js'
-import { fakeResult } from './fakeResult.js'
 import { myMap, reset, map, swapPanels} from './main.js'
 import { resetMap } from './map/map.js';
 import {Polyline} from 'leaflet'
+import { startNextRound, submitGuess } from "./api.js"
 
 
 const guess = document.getElementById('guess');
@@ -14,10 +14,15 @@ const pointsDisplay = document.getElementById('pointsDisplay');
 export let roundOver = false;
 let line;
 
-guess.addEventListener('click' , () => {
+guess.addEventListener('click' , async () => {
     if (getMarkerLatLng() !== null) {
+
+        const result = await submitGuess(markerPos.lat, markerPos.lng);
+
+        if(!result) return;
+
         roundOver = true;
-        setResultMarker(fakeResult, myMap);
+        setResultMarker(result.get_location, myMap);
 
         if(map.classList.contains('small')){
                 swapPanels();
@@ -29,8 +34,8 @@ guess.addEventListener('click' , () => {
         score.hidden    = false;
         guess.hidden    = true;
         
-        distanzDisplay.textContent = fakeResult.distance_in_meters;
-        pointsDisplay.textContent = fakeResult.points;
+        distanzDisplay.textContent = result.distance_in_meters;
+        pointsDisplay.textContent = result.points;
 
         line = new Polyline ([singleMarker.getLatLng(), realMarker.getLatLng()], {
             color: '#2563eb',
@@ -44,6 +49,7 @@ guess.addEventListener('click' , () => {
 
 weiter.addEventListener('click' , () => {
     if (getMarkerLatLng() !== null && roundOver){
+        startNextRound();
         reset(myMap);
         myMap.removeLayer(line);
         roundOver = false;

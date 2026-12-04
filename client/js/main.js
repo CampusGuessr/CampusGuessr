@@ -1,11 +1,12 @@
 import { initMap, resetMap} from './map/map.js'
 import { initMarker, resetMarker } from './map/markers.js'
-
+import { startRound, startNextRound, submitGuess } from "./api.js"
 
 export const myMap = initMap();
 export const map = document.getElementById('map');
 const photo = document.getElementById('photo');
 
+startRound();
 initMarker(myMap);
 
 export function swapPanels(){
