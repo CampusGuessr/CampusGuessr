@@ -1,5 +1,4 @@
-use crate::data::{LatLng, Location};
-use crate::game::round_manager::{self, Round, RoundManager};
+use crate::data::LatLng;
 use crate::game::scoring::{self, GuessResults};
 use crate::state::AppState;
 use axum::{
@@ -70,8 +69,7 @@ async fn goto_next_round(State(state): State<AppState>) -> Result<StatusCode, St
 
 async fn submit_guess(
     State(state): State<AppState>,
-    Json(guess_lat): Json<f64>,
-    Json(guess_lng): Json<f64>,
+    Json(guessed_coordinates): Json<LatLng>,
 ) -> Result<Json<GuessResults>, StatusCode> {
     //currently using scoring function since roundmanager has no give round function
     let rmanager = state.roundmanager.lock().unwrap();
@@ -83,12 +81,7 @@ async fn submit_guess(
         % rmanager.locations.len();
     let location = &rmanager.locations[round_id];
 
-    let guessed_location = LatLng {
-        lat: guess_lat,
-        lng: guess_lng,
-    };
-
-    let result = scoring::evaluate_guess(location.coords, guessed_location);
+    let result = scoring::evaluate_guess(location.coords, guessed_coordinates);
 
     Ok(Json(result))
 }
