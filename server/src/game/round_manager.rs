@@ -8,7 +8,7 @@ pub struct Round<'a> {
 }
 
 impl Round<'_> {
-    pub fn get_location(&self) -> &'_ Location {
+    pub fn get_location(&self) -> &Location {
         self.location
     }
 
@@ -30,6 +30,22 @@ impl RoundManager {
             location_index: 0,
             rand: Rng::with_seed(80085),
         }
+    }
+
+    pub fn get_locations(&self) -> &Vec<Location> {
+        &self.locations
+    }
+
+    pub fn get_location_index(&self) -> usize {
+        self.location_index
+    }
+
+    pub fn get_rand(&self) -> &Rng {
+        &self.rand
+    }
+
+    pub fn get_current_round(&self) -> Option<Round<'_>> {
+
     }
 
     pub fn get_next_round(&mut self) -> Option<Round<'_>> {
