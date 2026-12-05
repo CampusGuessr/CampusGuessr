@@ -2,6 +2,7 @@
 use crate::data::{LatLng, Location};
 use crate::game::scoring::{self, GuessResults};
 use fastrand::Rng;
+use anyhow::{self, bail};
 
 pub struct Round<'a> {
     location: &'a Location,
@@ -24,12 +25,16 @@ pub struct RoundManager {
 }
 
 impl RoundManager {
-    pub fn new(locations: Vec<Location>) -> Self {
-        RoundManager {
+    pub fn new(locations: Vec<Location>) -> anyhow::Result<Self> {
+        if locations.is_empty() {
+            bail!("Locations is empty");
+        }
+
+        Ok(RoundManager {
             locations,
             location_index: 0,
             rand: Rng::with_seed(80085),
-        }
+        })
     }
 
     pub fn get_locations(&self) -> &Vec<Location> {
@@ -44,30 +49,17 @@ impl RoundManager {
         &self.rand
     }
 
-    pub fn get_current_round(&self) -> Option<Round<'_>> {
-
+    pub fn get_current_round(&self) -> Round<'_> {
+        Round {
+            location: &self.locations[self.location_index]
+        }
     }
 
-    pub fn get_next_round(&mut self) -> Option<Round<'_>> {
-        if self.locations.is_empty() {
-            return None;
-        }
-
-        let round = Some(Round {
-            location: &self.locations[self.location_index % self.locations.len()],
-        });
-        self.location_index += 1;
-
-        round
+    pub fn increment_location_index(&mut self) {
+        self.location_index = (self.location_index + 1) % self.locations.len();
     }
 
-    pub fn get_random_round(&mut self) -> Option<Round<'_>> {
-        if self.locations.is_empty() {
-            return None;
-        }
-
-        Some(Round {
-            location: &self.locations[self.rand.usize(0..self.locations.len())],
-        })
+    pub fn randomize_location_index(&mut self) {
+        self.location_index = self.rand.usize(0..self.locations.len());
     }
 }
