@@ -1,5 +1,6 @@
 #![allow(dead_code)]
 use crate::data::LatLng;
+use serde::{Deserialize, Serialize};
 
 // Approximations for conversion; gathered from Google Earth in Munich
 const METERS_PER_DEGREE_LAT: f64 = 114527.0;
@@ -13,6 +14,7 @@ const ZERO_POINTS_DISTANCE: f64 = 5000.0;
 // Assert that the distances make sense
 const _: () = assert!(MAX_POINTS_DISTANCE < ZERO_POINTS_DISTANCE);
 
+#[derive(Deserialize, Serialize)]
 pub struct GuessResults {
     distance_in_meters: f64,
     points: usize,
