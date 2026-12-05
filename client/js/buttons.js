@@ -4,7 +4,6 @@ import { resetMap } from './map/map.js';
 import {Polyline} from 'leaflet'
 import { startNextRound, submitGuess } from "./api.js"
 
-
 const guess = document.getElementById('guess');
 const weiter = document.getElementById('weiter');
 const score = document.getElementById('score');
@@ -15,8 +14,9 @@ export let roundOver = false;
 let line;
 
 guess.addEventListener('click' , async () => {
-    if (getMarkerLatLng() !== null) {
-
+    const markerPos = getMarkerLatLng();
+    if (markerPos !== null) {
+        
         const result = await submitGuess(markerPos.lat, markerPos.lng);
 
         if(!result) return;
@@ -41,7 +41,6 @@ guess.addEventListener('click' , async () => {
             color: '#2563eb',
             weight: 4,
         
-
         }).addTo(myMap)
 
     }

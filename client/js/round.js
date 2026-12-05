@@ -1,4 +1,4 @@
-async function startRound()  {
+export async function startRound()  {
     const response = await fetch("/api/current_round");
     const data = await response.json();
 
@@ -10,7 +10,7 @@ async function startRound()  {
     document.getElementById("photo").src = data.image_path ;
 }
 
-async function startNextRound() {
+export async function startNextRound() {
     const response = await fetch("/api/next_round",{
         method: "POST"
     });
@@ -23,7 +23,7 @@ async function startNextRound() {
     await startRound();
 }
 
-async function submitGuess(lat, lng) {
+export async function submitGuess(lat, lng) {
     const response = await fetch("/api/submit_guess" ,{
         method: "POST",
         headers:{
