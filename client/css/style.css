@@ -1,5 +1,13 @@
-#map {background: grey}
+#map {background: lightgrey}
 #photo {background: black;}
+#score{
+    position: absolute;
+    z-index: 3;
+    background-color: lightgrey;
+    padding: 7px;
+    border: none;
+    border-radius: 4px;
+}
 
 .panel {
     position: absolute;
@@ -28,6 +36,7 @@
 .big {
     inset: 0;
     z-index: 1;
+    cursor: default;
 }
 
 body {
@@ -36,4 +45,13 @@ body {
     display: grid;
     grid-template-rows: 1fr auto;
 
+}
+
+button {
+    background-color: lightgrey;
+    padding: 7px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    z-index: 3;
 }
