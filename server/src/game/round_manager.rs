@@ -1,8 +1,8 @@
 #![allow(dead_code)]
 use crate::data::{LatLng, Location};
 use crate::game::scoring::{self, GuessResults};
-use fastrand::Rng;
 use anyhow::{self, bail};
+use fastrand::Rng;
 
 pub struct Round<'a> {
     location: &'a Location,
@@ -51,7 +51,7 @@ impl RoundManager {
 
     pub fn get_current_round(&self) -> Round<'_> {
         Round {
-            location: &self.locations[self.location_index]
+            location: &self.locations[self.location_index],
         }
     }
 
