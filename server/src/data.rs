@@ -1,12 +1,13 @@
 #![allow(dead_code)]
 use campusguessr_db::FileEntry;
 use campusguessr_db::{load_all, open_read_only};
+use serde::{Deserialize, Serialize};
 use std::path::Path;
 
 const DB_PATH: &str = "campusguessr.db";
 const PHOTO_DIR: &str = "data/photos";
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Deserialize, Serialize)]
 pub struct LatLng {
     pub lat: f64,
     pub lng: f64,
