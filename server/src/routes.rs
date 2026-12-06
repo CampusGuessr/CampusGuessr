@@ -1,5 +1,5 @@
 use crate::data::LatLng;
-use crate::game::scoring::{self, GuessResults};
+use crate::game::GuessResults;
 use crate::state::AppState;
 use axum::{
     Json, Router,
@@ -13,7 +13,8 @@ use tower_http::services::ServeDir;
 
 pub fn app(state: AppState) -> Router {
     Router::new()
-        .route("/api/next_round", post(goto_next_round))
+        .route("/api/next_round", post(increment_round_index))
+        .route("/api/random_round", post(random_round_index))
         .route("/api/current_round", get(get_current_round))
         .route("/api/submit_guess", post(submit_guess))
         //pictures can be accessed in html by using /pictures/"name"
@@ -35,34 +36,40 @@ fn require_client_dir() -> &'static Path {
 
 #[derive(Serialize)]
 pub struct ReturnedRound {
-    round_id: usize,
     image_path: String,
 }
 
 async fn get_current_round(
     State(state): State<AppState>,
 ) -> Result<Json<ReturnedRound>, StatusCode> {
-    let rmanager = state.roundmanager.lock().unwrap();
-    let round_id = (rmanager
-        .location_index
-        .checked_sub(1)
-        .ok_or(StatusCode::NOT_FOUND)?)
-        % rmanager.locations.len();
-    let location = &rmanager.locations[round_id];
+    let rmanager = state
+        .roundmanager
+        .lock()
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    let round = rmanager.get_current_round();
+    let location = round.get_location();
 
     Ok(Json(ReturnedRound {
-        round_id,
         image_path: location.file_path.to_string_lossy().into_owned(),
     }))
 }
 
-async fn goto_next_round(State(state): State<AppState>) -> Result<StatusCode, StatusCode> {
+async fn increment_round_index(State(state): State<AppState>) -> Result<StatusCode, StatusCode> {
     state
         .roundmanager
         .lock()
-        .expect("Roundmanager locked somewhere else")
-        .get_next_round()
-        .ok_or(StatusCode::NOT_FOUND)?;
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+        .increment_location_index();
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+async fn random_round_index(State(state): State<AppState>) -> Result<StatusCode, StatusCode> {
+    state
+        .roundmanager
+        .lock()
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+        .randomize_location_index();
 
     Ok(StatusCode::NO_CONTENT)
 }
@@ -71,17 +78,10 @@ async fn submit_guess(
     State(state): State<AppState>,
     Json(guessed_coordinates): Json<LatLng>,
 ) -> Result<Json<GuessResults>, StatusCode> {
-    //currently using scoring function since roundmanager has no give round function
     let rmanager = state.roundmanager.lock().unwrap();
 
-    let round_id = (rmanager
-        .location_index
-        .checked_sub(1)
-        .ok_or(StatusCode::NOT_FOUND)?)
-        % rmanager.locations.len();
-    let location = &rmanager.locations[round_id];
+    let round = rmanager.get_current_round();
 
-    let result = scoring::evaluate_guess(location.coords, guessed_coordinates);
-
+    let result = round.evaluate_guess(guessed_coordinates);
     Ok(Json(result))
 }
