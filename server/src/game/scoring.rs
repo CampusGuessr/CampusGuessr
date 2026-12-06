@@ -1,14 +1,20 @@
 #![allow(dead_code)]
 use crate::data::LatLng;
+use serde::{Deserialize, Serialize};
 
 // Approximations for conversion; gathered from Google Earth in Munich
 const METERS_PER_DEGREE_LAT: f64 = 114527.0;
 const METERS_PER_DEGREE_LNG: f64 = 74383.0;
 
 const MAX_POINTS: usize = 5000;
+
 const MAX_POINTS_DISTANCE: f64 = 15.0;
 const ZERO_POINTS_DISTANCE: f64 = 5000.0;
 
+// Assert that the distances make sense
+const _: () = assert!(MAX_POINTS_DISTANCE < ZERO_POINTS_DISTANCE);
+
+#[derive(Deserialize, Serialize)]
 pub struct GuessResults {
     distance_in_meters: f64,
     points: usize,
@@ -38,12 +44,10 @@ fn calculate_points(distance_in_meters: f64) -> usize {
     }
 }
 
-// Formula from: https://latb.io/geoguessr/articles/the-maths
+// Formula derived from: https://latb.io/geoguessr/articles/the-maths
 fn point_curve(distance: f64) -> usize {
-    // A value so guesses farther than ZERO_POINTS_DISTANCE will be less than 1
-    let reference_distance: f64 = -10.0 * ZERO_POINTS_DISTANCE / (1.0 / MAX_POINTS as f64).ln();
-
-    (MAX_POINTS as f64 * (-10.0 * distance / reference_distance).exp()).floor() as usize
+    (1.0 / (MAX_POINTS as f64).powf(distance / (ZERO_POINTS_DISTANCE - MAX_POINTS_DISTANCE) - 1.0))
+        as usize
 }
 
 #[cfg(test)]
@@ -90,21 +94,14 @@ mod test {
     #[test]
     fn test_point_calculation() {
         let well_within_max_dist = calculate_points(MAX_POINTS_DISTANCE / 2.0);
-        dbg!(well_within_max_dist);
         let just_within_max_dist = calculate_points(MAX_POINTS_DISTANCE * 0.99);
-        dbg!(just_within_max_dist);
         let just_outside_max_dist = calculate_points(MAX_POINTS_DISTANCE * 1.01);
-        dbg!(just_outside_max_dist);
         let well_outside_max_dist = calculate_points(
             MAX_POINTS_DISTANCE + ((MAX_POINTS_DISTANCE + ZERO_POINTS_DISTANCE) / 2.0),
         );
-        dbg!(well_outside_max_dist);
         let just_within_zero_dist = calculate_points(ZERO_POINTS_DISTANCE * 0.99);
-        dbg!(just_within_zero_dist);
         let just_outside_zero_dist = calculate_points(ZERO_POINTS_DISTANCE * 1.01);
-        dbg!(just_outside_zero_dist);
         let well_outside_zero_dist = calculate_points(ZERO_POINTS_DISTANCE * 2.0);
-        dbg!(well_outside_zero_dist);
 
         assert!(well_within_max_dist == MAX_POINTS);
         assert!(just_within_max_dist == MAX_POINTS);
