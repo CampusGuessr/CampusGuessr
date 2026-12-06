@@ -15,7 +15,7 @@ pub fn app(state: AppState) -> Router {
     Router::new()
         .route("/api/next_round", post(increment_round_index))
         .route("/api/random_round", post(random_round_index))
-        .route("/api/current_round", get(get_current_round))
+        .route("/api/current_round_image", get(get_current_round_image))
         .route("/api/submit_guess", post(submit_guess))
         //pictures can be accessed in html by using /pictures/"name"
         .nest_service("/pictures", ServeDir::new("data/photos"))
@@ -39,7 +39,7 @@ pub struct ReturnedRound {
     image_path: String,
 }
 
-async fn get_current_round(
+async fn get_current_round_image(
     State(state): State<AppState>,
 ) -> Result<Json<ReturnedRound>, StatusCode> {
     let rmanager = state
@@ -48,9 +48,13 @@ async fn get_current_round(
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
     let round = rmanager.get_current_round();
     let location = round.get_location();
+    let file_name = location
+        .file_path
+        .file_name()
+        .ok_or(StatusCode::NOT_FOUND)?;
 
     Ok(Json(ReturnedRound {
-        image_path: location.file_path.to_string_lossy().into_owned(),
+        image_path: format!("pictures/{}", file_name.to_string_lossy()),
     }))
 }
 
@@ -78,7 +82,10 @@ async fn submit_guess(
     State(state): State<AppState>,
     Json(guessed_coordinates): Json<LatLng>,
 ) -> Result<Json<GuessResults>, StatusCode> {
-    let rmanager = state.roundmanager.lock().unwrap();
+    let rmanager = state
+        .roundmanager
+        .lock()
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
     let round = rmanager.get_current_round();
 
