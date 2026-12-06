@@ -30,15 +30,11 @@ async fn main() {
         })
         .collect();
 
-    if location_vector.is_empty() {
-        panic!("No Locations given");
-    }
-
     //create roundmanager
     let rmanager = round_manager::RoundManager::new(location_vector);
 
     //initialize server
-    let state = AppState::new(rmanager);
+    let state = AppState::new(rmanager.expect("no locations in location_vector"));
 
     let app = routes::app(state);
 
