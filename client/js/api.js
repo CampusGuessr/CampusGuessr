@@ -1,5 +1,5 @@
 export async function getCurrentRoundImage()  {
-    const response = await fetch("/api/get_current_round_image");
+    const response = await fetch("/api/current_round_image");
     const data = await response.json();
 
     if(!response.ok){
