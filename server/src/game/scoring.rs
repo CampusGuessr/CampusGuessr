@@ -18,6 +18,7 @@ const _: () = assert!(MAX_POINTS_DISTANCE < ZERO_POINTS_DISTANCE);
 pub struct GuessResults {
     distance_in_meters: f64,
     points: usize,
+    real_coords: LatLng,
 }
 
 pub fn evaluate_guess(real_coords: LatLng, guessed_coords: LatLng) -> GuessResults {
@@ -27,6 +28,7 @@ pub fn evaluate_guess(real_coords: LatLng, guessed_coords: LatLng) -> GuessResul
     GuessResults {
         distance_in_meters,
         points,
+        real_coords,
     }
 }
 
