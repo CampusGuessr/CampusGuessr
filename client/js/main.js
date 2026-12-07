@@ -1,12 +1,12 @@
 import { initMap, resetMap} from './map/map.js'
 import { initMarker, resetMarker } from './map/markers.js'
-import {  getCurrentRoundImaged } from "./api.js"
+import {  getCurrentRoundImage } from "./api.js"
 
 export const myMap = initMap();
 export const map = document.getElementById('map');
 const photo = document.getElementById('photo');
 
-getCurrentRoundImaged();
+getCurrentRoundImage();
 initMarker(myMap);
 
 export function swapPanels(){
