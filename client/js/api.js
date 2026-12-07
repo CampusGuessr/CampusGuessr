@@ -1,13 +1,14 @@
 export async function getCurrentRoundImage()  {
     const response = await fetch("/api/current_round_image");
-    const data = await response.json();
 
     if(!response.ok){
         console.error("Konnte Runde nicht Laden");
         return;
     }
 
-    document.getElementById("photo").src = data.image_path ;
+    const data = await response.json();
+
+    document.querySelector("#photo img").src = data.image_path ;
 }
 
 export async function startNextRound() {
