@@ -7,6 +7,7 @@ pub struct FileEntry {
     pub file_name: String,
     pub latitude: f64,
     pub longitude: f64,
+    pub attributes: String,
 }
 
 pub fn create_table(conn: &Connection) -> Result<()> {
@@ -42,10 +43,11 @@ pub fn insert_file(
     file_name: &str,
     latitude: f64,
     longitude: f64,
+    attributes: &str,
 ) -> Result<i64> {
     conn.execute(
-        "INSERT INTO files (file_name, latitude, longitude) VALUES (?1, ?2, ?3)",
-        params![file_name, latitude, longitude],
+        "INSERT INTO files (file_name, latitude, longitude, attributes) VALUES (?1, ?2, ?3, ?4)",
+        params![file_name, latitude, longitude, attributes],
     )?;
     Ok(conn.last_insert_rowid())
 }
@@ -72,13 +74,14 @@ pub fn open_read_only(path: &Path) -> Result<Connection> {
 }
 pub fn load_all(conn: &Connection) -> Result<Vec<FileEntry>> {
     let mut stmt =
-        conn.prepare("SELECT id, file_name, latitude, longitude FROM files ORDER BY id")?;
+        conn.prepare("SELECT id, file_name, latitude, longitude, attributes FROM files ORDER BY id")?;
     let rows = stmt.query_map([], |row| {
         Ok(FileEntry {
             id: row.get(0)?,
             file_name: row.get(1)?,
             latitude: row.get(2)?,
             longitude: row.get(3)?,
+            attributes: row.get(4)?,
         })
     })?;
     let mut entries = Vec::new();
@@ -176,25 +179,39 @@ mod tests {
     #[test]
     fn insert_returns_new_id() {
         let conn = memory_db();
-        let new_id1 = insert_file(&conn, "test_file.txt", 0.0, 1.1).unwrap();
+        let new_id1 = insert_file(&conn, "test_file.txt", 0.0, 1.1, "").unwrap();
         assert_eq!(new_id1, 1);
-        let new_id2 = insert_file(&conn, "test_file2.txt", 2.2, 3.3).unwrap();
+        let new_id2 = insert_file(&conn, "test_file2.txt", 2.2, 3.3, "").unwrap();
         assert_eq!(new_id2, 2);
     }
     #[test]
     fn insert_and_read_back() {
         let conn = memory_db();
-        let id = insert_file(&conn, "test.txt", 0.0, 1.1).unwrap();
+        let id = insert_file(&conn, "test.txt", 0.0, 1.1, "").unwrap();
         let (file_name, latitude, longitude) = get_file_by_id(&conn, id).unwrap();
         assert_eq!(file_name, "test.txt");
         assert_eq!(latitude, 0.0);
         assert_eq!(longitude, 1.1)
     }
-
+    #[test]
+    fn insert_stores_attributes() {
+        let conn = memory_db();
+        insert_file(&conn, "a.jpg", 1.0, 2.0, "outdoor,easy").unwrap();
+        let attributes: Result<String> = conn.query_row(
+            "SELECT attributes FROM files WHERE file_name = ?1",
+            params!["a.jpg"],
+            |row| row.get(0),
+        );
+        assert!(
+            matches!(&attributes, Ok(text) if text == "outdoor,easy"),
+            "erwartet: Ok(\"outdoor,easy\"), erhalten: {:?}",
+            attributes
+        );
+    }
     #[test]
     fn get_unknown_id_returns_no_rows_error() {
         let conn = memory_db();
-        let id = insert_file(&conn, "test_file.txt", 0.0, 1.1).unwrap();
+        let id = insert_file(&conn, "test_file.txt", 0.0, 1.1, "").unwrap();
         let result = get_file_by_id(&conn, id + 1);
         assert!(
             matches!(result, Err(rusqlite::Error::QueryReturnedNoRows)),
@@ -207,10 +224,10 @@ mod tests {
     fn special_characters_are_stored_unchanged() {
         let conn = memory_db();
         let special_name = "x'); DROP TABLE files; --";
-        let id = insert_file(&conn, special_name, 0.0, 1.1).unwrap();
+        let id = insert_file(&conn, special_name, 0.0, 1.1, "").unwrap();
         let (file_name, _, _) = get_file_by_id(&conn, id).unwrap();
         assert_eq!(file_name, special_name);
-        let id2 = insert_file(&conn, "test_file2.txt", 2.2, 3.3).unwrap();
+        let id2 = insert_file(&conn, "test_file2.txt", 2.2, 3.3, "").unwrap();
         assert_eq!(id2, id + 1);
     }
 
@@ -222,7 +239,7 @@ mod tests {
         }
         init_database(&path).unwrap();
         let conn = open_admin(&path).unwrap();
-        let id = insert_file(&conn, "test_file.txt", 0.0, 1.1).unwrap();
+        let id = insert_file(&conn, "test_file.txt", 0.0, 1.1, "").unwrap();
         drop(conn);
         init_database(&path).unwrap();
         let conn = open_admin(&path).unwrap();
@@ -236,8 +253,8 @@ mod tests {
     #[test]
     fn delete_removes_only_the_given_entry() {
         let conn = memory_db();
-        let id1 = insert_file(&conn, "test_file1.txt", 0.0, 1.1).unwrap();
-        let id2 = insert_file(&conn, "test_file2.txt", 2.2, 3.3).unwrap();
+        let id1 = insert_file(&conn, "test_file1.txt", 0.0, 1.1, "").unwrap();
+        let id2 = insert_file(&conn, "test_file2.txt", 2.2, 3.3, "").unwrap();
         assert!(delete_file(&conn, id1).unwrap());
         let result1 = get_file_by_id(&conn, id1);
         assert!(
@@ -275,14 +292,14 @@ mod tests {
         }
         init_database(&path).unwrap();
         let conn = open_admin(&path).unwrap();
-        let id = insert_file(&conn, "file.txt", 0.0, 1.1).unwrap();
+        let id = insert_file(&conn, "file.txt", 0.0, 1.1, "").unwrap();
         drop(conn);
         let conn = open_read_only(&path).unwrap();
         let (file_name, latitude, longitude) = get_file_by_id(&conn, id).unwrap();
         assert_eq!(file_name, "file.txt");
         assert_eq!(latitude, 0.0);
         assert_eq!(longitude, 1.1);
-        let insert_result = insert_file(&conn, "new_file.txt", 2.2, 3.3);
+        let insert_result = insert_file(&conn, "new_file.txt", 2.2, 3.3, "");
         assert!(insert_result.is_err());
         let delete_result = delete_file(&conn, id);
         assert!(delete_result.is_err());
@@ -366,8 +383,8 @@ mod tests {
     #[test]
     fn load_all_returns_all_entries_in_id_order() {
         let conn = memory_db();
-        let id1 = insert_file(&conn, "a.jpg", 0.0, 1.1).unwrap();
-        let id2 = insert_file(&conn, "b.jpg", 2.2, 3.3).unwrap();
+        let id1 = insert_file(&conn, "a.jpg", 0.0, 1.1, "").unwrap();
+        let id2 = insert_file(&conn, "b.jpg", 2.2, 3.3, "").unwrap();
         let entries = load_all(&conn).unwrap();
         assert_eq!(entries.len(), 2);
         assert_eq!(
@@ -376,7 +393,8 @@ mod tests {
                 id: id1,
                 file_name: "a.jpg".to_string(),
                 latitude: 0.0,
-                longitude: 1.1
+                longitude: 1.1,
+                attributes: "".to_string(),
             }
         );
         assert_eq!(
@@ -385,7 +403,8 @@ mod tests {
                 id: id2,
                 file_name: "b.jpg".to_string(),
                 latitude: 2.2,
-                longitude: 3.3
+                longitude: 3.3,
+                attributes: "".to_string(),
             }
         )
     }

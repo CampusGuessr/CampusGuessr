@@ -101,7 +101,7 @@ fn run(command: Command) -> Result<(), String> {
                 ));
             }
             let conn = open_admin(Path::new(DB_PATH)).map_err(|error| error.to_string())?;
-            let id = insert_file(&conn, &file_name, latitude, longitude)
+            let id = insert_file(&conn, &file_name, latitude, longitude, "")
                 .map_err(|error| format!("Eintrag nicht möglich: {error}"))?;
             println!(
                 "Die Datei {} mit der id {} wurde in die Datenbank eingefügt",
