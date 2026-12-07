@@ -15,7 +15,8 @@ pub fn create_table(conn: &Connection) -> Result<()> {
                   id INTEGER PRIMARY KEY AUTOINCREMENT,
                   file_name TEXT NOT NULL UNIQUE CHECK (length(file_name) > 0 AND instr(file_name, '/') = 0 AND instr(file_name, '\\') = 0),
                   latitude  REAL NOT NULL CHECK (latitude BETWEEN -90 AND 90),
-                  longitude REAL NOT NULL CHECK (longitude BETWEEN -180 AND 180)
+                  longitude REAL NOT NULL CHECK (longitude BETWEEN -180 AND 180),
+                  attributes TEXT NOT NULL DEFAULT ''
                   )",
         [],
     )?;
@@ -109,6 +110,16 @@ mod tests {
         conn.execute(
             "INSERT INTO files (file_name, latitude, longitude) VALUES (?1, ?2, ?3)",
             params![file_name, latitude, longitude],
+        )
+    }
+    fn try_insert_with_attributes(
+        conn: &Connection,
+        file_name: &str,
+        attributes: Option<&str>,
+    ) -> Result<usize> {
+        conn.execute(
+            "INSERT INTO files (file_name, latitude, longitude, attributes) VALUES (?1, 1.0, 2.0, ?2)",
+            params![file_name, attributes],
         )
     }
     fn is_constraint_violation<T>(result: &Result<T>) -> bool {
@@ -377,5 +388,51 @@ mod tests {
                 longitude: 3.3
             }
         )
+    }
+
+    #[test]
+    fn schema_accepts_valid_attributes() {
+        let conn = memory_db();
+        let cases = [
+            ("leer", ""),
+            ("ein Attribut", "outdoor"),
+            ("mehrere Attribute", "outdoor,easy"),
+        ];
+        for (index, (label, attributes)) in cases.iter().enumerate() {
+            let file_name = format!("ok_{index}.jpg");
+            let result = try_insert_with_attributes(&conn, &file_name, Some(*attributes));
+            assert!(
+                result.is_ok(),
+                "erwartet: Insert ok bei {label}, erhalten: {:?}",
+                result
+            );
+        }
+    }
+
+    #[test]
+    fn schema_rejects_null_attributes() {
+        let conn = memory_db();
+        let result = try_insert_with_attributes(&conn, "a.jpg", None);
+        assert!(
+            is_constraint_violation(&result),
+            "erwartet: ConstraintViolation bei NULL, erhalten: {:?}",
+            result
+        );
+    }
+
+    #[test]
+    fn schema_uses_empty_attributes_as_default() {
+        let conn = memory_db();
+        try_insert(&conn, "a.jpg", 1.0, 2.0).unwrap();
+        let attributes: Result<String> = conn.query_row(
+            "SELECT attributes FROM files WHERE file_name = ?1",
+            params!["a.jpg"],
+            |row| row.get(0),
+        );
+        assert!(
+            matches!(&attributes, Ok(text) if text.is_empty()),
+            "erwartet: leerer Text als Default, erhalten: {:?}",
+            attributes
+        );
     }
 }
