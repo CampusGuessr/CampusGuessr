@@ -1,5 +1,5 @@
-export async function startRound()  {
-    const response = await fetch("/api/current_round");
+export async function getCurrentRoundImaged()  {
+    const response = await fetch("/api/get_current_round_image");
     const data = await response.json();
 
     if(!response.ok){
@@ -12,6 +12,19 @@ export async function startRound()  {
 
 export async function startNextRound() {
     const response = await fetch("/api/next_round",{
+        method: "POST"
+    });
+
+    if(!response.ok){
+        console.error("Konnte Runde nicht Erhöhen");
+        return;
+    }
+
+    await startRound();
+}
+
+export async function startRandomRound() {
+    const response = await fetch("/api/random_round",{
         method: "POST"
     });
 

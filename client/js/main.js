@@ -1,6 +1,6 @@
 import { initMap, resetMap} from './map/map.js'
 import { initMarker, resetMarker } from './map/markers.js'
-import { startRound, startNextRound, submitGuess } from "./api.js"
+import { startRound } from "./api.js"
 
 export const myMap = initMap();
 export const map = document.getElementById('map');
@@ -30,9 +30,6 @@ photo.addEventListener('click' , () => {
         myMap.invalidateSize();
     }
 })
-
-const img = document.querySelector('#photo img')
-img.src ='assets/pinny.png';
 
 export function reset( myMap ){
     if(map.classList.contains('small')){
