@@ -22,7 +22,7 @@ guess.addEventListener('click' , async () => {
         if(!result) return;
 
         roundOver = true;
-        setResultMarker(result.get_location, myMap);
+        setResultMarker(result.real_coords, myMap);
 
         if(map.classList.contains('small')){
                 swapPanels();
