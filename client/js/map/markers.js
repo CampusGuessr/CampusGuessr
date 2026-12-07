@@ -1,19 +1,24 @@
+
 import {Icon, Marker} from 'leaflet'
-let singleMarker;
+import { roundOver } from '../buttons.js'
+import { myMap } from '../main.js'
 
-export function initMarker(map){
+export let singleMarker;
+export let realMarker;
 
-    const pinnyIcon = new Icon({        
+const pinnyIcon = new Icon({        
         iconUrl: 'assets/pinny.png',
         iconSize:     [38, 57], 
         iconAnchor:   [19, 57], 
     })
 
-    map.on('click', function(e){
-        if(singleMarker){
+export function initMarker(leafletMap){
+
+    leafletMap.on('click', function(e){
+        if(singleMarker && !roundOver && leafletMap.getContainer().classList.contains('big')){
             singleMarker.setLatLng(e.latlng)
-        } else{
-            singleMarker = new Marker((e.latlng),{icon: pinnyIcon}).addTo(map)
+        } else if (!roundOver && leafletMap.getContainer().classList.contains('big')){
+            singleMarker = new Marker((e.latlng),{icon: pinnyIcon}).addTo(leafletMap)
         }
     });
 }
@@ -24,4 +29,20 @@ export function getMarkerLatLng(){
     } else {
         return null;
     }
+}
+
+export function setResultMarker( ResultCoordinate, myMap ){
+    realMarker = new Marker( ResultCoordinate, {icon: pinnyIcon}).addTo(myMap)
+}
+
+export function resetMarker(){
+    if (singleMarker){
+        myMap.removeLayer(singleMarker);
+        singleMarker = null;
+    }
+
+    if (realMarker){
+        myMap.removeLayer(realMarker);
+        realMarker = null;
+     }
 }
