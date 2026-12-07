@@ -20,7 +20,7 @@ export async function startNextRound() {
         return;
     }
 
-    await startRound();
+    await getCurrentRoundImaged();
 }
 
 export async function startRandomRound() {
@@ -33,7 +33,7 @@ export async function startRandomRound() {
         return;
     }
 
-    await startRound();
+    await getCurrentRoundImaged();
 }
 
 export async function submitGuess(lat, lng) {
