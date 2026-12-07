@@ -1,4 +1,4 @@
-export async function getCurrentRoundImaged()  {
+export async function getCurrentRoundImage()  {
     const response = await fetch("/api/get_current_round_image");
     const data = await response.json();
 
@@ -20,7 +20,7 @@ export async function startNextRound() {
         return;
     }
 
-    await getCurrentRoundImaged();
+    await getCurrentRoundImage();
 }
 
 export async function startRandomRound() {
@@ -33,7 +33,7 @@ export async function startRandomRound() {
         return;
     }
 
-    await getCurrentRoundImaged();
+    await getCurrentRoundImage();
 }
 
 export async function submitGuess(lat, lng) {
