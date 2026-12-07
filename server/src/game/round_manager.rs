@@ -1,0 +1,65 @@
+#![allow(dead_code)]
+use crate::data::{LatLng, Location};
+use crate::game::scoring::{self, GuessResults};
+use anyhow::{self, bail};
+use fastrand::Rng;
+
+pub struct Round<'a> {
+    location: &'a Location,
+}
+
+impl Round<'_> {
+    pub fn get_location(&self) -> &Location {
+        self.location
+    }
+
+    pub fn evaluate_guess(&self, guessed_coords: LatLng) -> GuessResults {
+        scoring::evaluate_guess(self.location.coords, guessed_coords)
+    }
+}
+
+pub struct RoundManager {
+    locations: Vec<Location>,
+    location_index: usize,
+    rand: Rng,
+}
+
+impl RoundManager {
+    pub fn new(locations: Vec<Location>) -> anyhow::Result<Self> {
+        if locations.is_empty() {
+            bail!("Locations is empty");
+        }
+
+        Ok(RoundManager {
+            locations,
+            location_index: 0,
+            rand: Rng::with_seed(80085),
+        })
+    }
+
+    pub fn get_locations(&self) -> &Vec<Location> {
+        &self.locations
+    }
+
+    pub fn get_location_index(&self) -> usize {
+        self.location_index
+    }
+
+    pub fn get_rand(&self) -> &Rng {
+        &self.rand
+    }
+
+    pub fn get_current_round(&self) -> Round<'_> {
+        Round {
+            location: &self.locations[self.location_index],
+        }
+    }
+
+    pub fn increment_location_index(&mut self) {
+        self.location_index = (self.location_index + 1) % self.locations.len();
+    }
+
+    pub fn randomize_location_index(&mut self) {
+        self.location_index = self.rand.usize(0..self.locations.len());
+    }
+}
