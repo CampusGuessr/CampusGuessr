@@ -383,8 +383,8 @@ mod tests {
     #[test]
     fn load_all_returns_all_entries_in_id_order() {
         let conn = memory_db();
-        let id1 = insert_file(&conn, "a.jpg", 0.0, 1.1, "").unwrap();
-        let id2 = insert_file(&conn, "b.jpg", 2.2, 3.3, "").unwrap();
+        let id1 = insert_file(&conn, "a.jpg", 0.0, 1.1, "easy").unwrap();
+        let id2 = insert_file(&conn, "b.jpg", 2.2, 3.3, "hard").unwrap();
         let entries = load_all(&conn).unwrap();
         assert_eq!(entries.len(), 2);
         assert_eq!(
@@ -394,7 +394,7 @@ mod tests {
                 file_name: "a.jpg".to_string(),
                 latitude: 0.0,
                 longitude: 1.1,
-                attributes: "".to_string(),
+                attributes: "easy".to_string(),
             }
         );
         assert_eq!(
@@ -404,7 +404,7 @@ mod tests {
                 file_name: "b.jpg".to_string(),
                 latitude: 2.2,
                 longitude: 3.3,
-                attributes: "".to_string(),
+                attributes: "hard".to_string(),
             }
         )
     }
