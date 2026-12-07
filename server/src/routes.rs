@@ -54,7 +54,7 @@ async fn get_current_round_image(
         .ok_or(StatusCode::NOT_FOUND)?;
 
     Ok(Json(ReturnedRound {
-        image_path: format!("pictures/{}", file_name.to_string_lossy()),
+        image_path: format!("/pictures/{}", file_name.to_string_lossy()),
     }))
 }
 
