@@ -73,8 +73,8 @@ pub fn open_read_only(path: &Path) -> Result<Connection> {
     Ok(conn)
 }
 pub fn load_all(conn: &Connection) -> Result<Vec<FileEntry>> {
-    let mut stmt =
-        conn.prepare("SELECT id, file_name, latitude, longitude, attributes FROM files ORDER BY id")?;
+    let mut stmt = conn
+        .prepare("SELECT id, file_name, latitude, longitude, attributes FROM files ORDER BY id")?;
     let rows = stmt.query_map([], |row| {
         Ok(FileEntry {
             id: row.get(0)?,

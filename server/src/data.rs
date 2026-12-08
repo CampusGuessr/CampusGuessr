@@ -78,8 +78,8 @@ mod tests {
         let db = temp_db("load_ok");
         init_database(&db).unwrap();
         let conn = open_admin(&db).unwrap();
-        insert_file(&conn, "a.jpeg", 1.2, 3.4,"").unwrap();
-        insert_file(&conn, "b.jpeg", 5.6, 7.8,"").unwrap();
+        insert_file(&conn, "a.jpeg", 1.2, 3.4, "").unwrap();
+        insert_file(&conn, "b.jpeg", 5.6, 7.8, "").unwrap();
 
         let locations = load_locations(&db, Path::new("data/photos")).unwrap();
 
