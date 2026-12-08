@@ -14,10 +14,22 @@ enum Command {
         file_name: String,
         latitude: f64,
         longitude: f64,
+        attributes: String,
     },
     Remove {
         id: i64,
     },
+}
+
+fn normalize_attributes(input: &str) -> String {
+    let mut attributes: Vec<String> = input
+        .split(|c| c == ',' || c == ' ')
+        .filter(|s| !s.is_empty())
+        .map(|s| s.to_lowercase())
+        .collect();
+    attributes.sort();
+    attributes.dedup();
+    attributes.join(",")
 }
 
 fn parse_args(args: &[String]) -> Result<Command, String> {
@@ -34,10 +46,12 @@ fn parse_args(args: &[String]) -> Result<Command, String> {
             let longitude: f64 = args[3]
                 .parse()
                 .map_err(|_| format!("Länge erwartet, {:?} erhalten", args[3]))?;
+            let attributes = { normalize_attributes(&args[4..].join(" ")) };
             Ok(Command::Add {
                 file_name: args[1].clone(),
                 latitude,
                 longitude,
+                attributes,
             })
         }
         Some("remove") => {
@@ -75,8 +89,8 @@ fn run(command: Command) -> Result<(), String> {
             let entries = load_all(&conn).map_err(|error| error.to_string())?;
             for entry in &entries {
                 println!(
-                    "id: {} file_name: {} latitude: {} longitude: {}",
-                    entry.id, entry.file_name, entry.latitude, entry.longitude
+                    "id: {} file_name: {} latitude: {} longitude: {} attributes: {}",
+                    entry.id, entry.file_name, entry.latitude, entry.longitude, entry.attributes
                 );
             }
             println!("{} Einträge", entries.len());
@@ -86,6 +100,7 @@ fn run(command: Command) -> Result<(), String> {
             file_name,
             latitude,
             longitude,
+            attributes,
         } => {
             let photo_path = Path::new(PHOTO_DIR).join(&file_name);
             if !photo_path.is_file() {
@@ -101,7 +116,7 @@ fn run(command: Command) -> Result<(), String> {
                 ));
             }
             let conn = open_admin(Path::new(DB_PATH)).map_err(|error| error.to_string())?;
-            let id = insert_file(&conn, &file_name, latitude, longitude)
+            let id = insert_file(&conn, &file_name, latitude, longitude, &attributes)
                 .map_err(|error| format!("Eintrag nicht möglich: {error}"))?;
             println!(
                 "Die Datei {} mit der id {} wurde in die Datenbank eingefügt",
@@ -194,7 +209,8 @@ mod tests {
             Ok(Command::Add {
                 file_name: "a.jpg".to_string(),
                 latitude: 1.23,
-                longitude: 4.56
+                longitude: 4.56,
+                attributes: String::new(),
             }),
             "Ok(Add) erwartet, {:?} erhalten",
             result
@@ -272,5 +288,71 @@ mod tests {
             "Err mit dem Wort abc erwartet, {:?} erhalten",
             result
         );
+    }
+    #[test]
+    fn normalize_attributes_cleans_input() {
+        let cases = [
+            ("leerer Text", "", ""),
+            ("nur Leerzeichen", "   ", ""),
+            ("ein Attribut", "outdoor", "outdoor"),
+            ("Großbuchstaben", "Outdoor,EASY", "easy,outdoor"),
+            ("Komma mit Leerzeichen", "outdoor, easy", "easy,outdoor"),
+            ("durch Leerzeichen getrennt", "outdoor easy", "easy,outdoor"),
+            ("Doppelte", "easy,outdoor,easy", "easy,outdoor"),
+            ("leere Teile", ",easy,,", "easy"),
+        ];
+        for (label, input, expected) in cases {
+            let result = normalize_attributes(input);
+            assert_eq!(
+                result, expected,
+                "{label}: {expected:?} erwartet, {result:?} erhalten"
+            );
+        }
+    }
+    #[test]
+    fn parse_add_with_separate_attributes() {
+        let args = vec![
+            "add".to_string(),
+            "a.jpg".to_string(),
+            "1.23".to_string(),
+            "4.56".to_string(),
+            "outdoor".to_string(),
+            "easy".to_string(),
+        ];
+        let result = parse_args(&args);
+        assert_eq!(
+            result,
+            Ok(Command::Add {
+                file_name: "a.jpg".to_string(),
+                latitude: 1.23,
+                longitude: 4.56,
+                attributes: "easy,outdoor".to_string()
+            }),
+            "Ok(Add) mit Attributen erwartet, {:?} erhalten",
+            result
+        )
+    }
+
+    #[test]
+    fn parse_add_with_comma_separated_attributes() {
+        let args = vec![
+            "add".to_string(),
+            "a.jpg".to_string(),
+            "1.23".to_string(),
+            "4.56".to_string(),
+            "Outdoor,EASY".to_string(),
+        ];
+        let result = parse_args(&args);
+        assert_eq!(
+            result,
+            Ok(Command::Add {
+                file_name: "a.jpg".to_string(),
+                latitude: 1.23,
+                longitude: 4.56,
+                attributes: "easy,outdoor".to_string()
+            }),
+            "Ok(Add) mit Attributen erwartet, {:?} erhalten",
+            result
+        )
     }
 }
