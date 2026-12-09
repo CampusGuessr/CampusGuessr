@@ -1,3 +1,4 @@
+pub mod sessions;
 use rusqlite::{Connection, Result, Row, params};
 use std::path::Path;
 
