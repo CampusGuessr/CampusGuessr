@@ -134,6 +134,7 @@ dependencies = [
 name = "campusguessr_db"
 version = "0.1.0"
 dependencies = [
+ "argon2",
  "rusqlite",
 ]
 
@@ -190,6 +191,7 @@ dependencies = [
 name = "db-admin"
 version = "0.1.0"
 dependencies = [
+ "argon2",
  "campusguessr_db",
  "rusqlite",
 ]
