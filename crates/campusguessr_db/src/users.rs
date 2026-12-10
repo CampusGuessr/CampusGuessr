@@ -1,11 +1,9 @@
-use std::process::id;
-
 use argon2::{
     Argon2,
-    password_hash::{self, PasswordHasher, PasswordVerifier, phc::PasswordHash},
+    password_hash::{PasswordHasher, PasswordVerifier, phc::PasswordHash},
 };
 
-use rusqlite::{Connection, Result, Row, params};
+use rusqlite::{Connection, Result, params};
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct StoredPasswordHash(pub String);
@@ -24,7 +22,7 @@ impl UserRole {
         }
     }
 
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub fn from_db_str(value: &str) -> Option<Self> {
         match value {
             "player" => Some(UserRole::Player),
             "admin" => Some(UserRole::Admin),
@@ -88,7 +86,7 @@ pub fn get_user_by_username(conn: &Connection, username: &str) -> Result<User> {
         conn.prepare("SELECT id, username, password_hash, role FROM users WHERE username = ?1")?;
     stmt.query_row(params![username.trim()], |row| {
         let role_str: String = row.get(3)?;
-        let role = UserRole::from_str(&role_str).ok_or_else(|| {
+        let role = UserRole::from_db_str(&role_str).ok_or_else(|| {
             rusqlite::Error::FromSqlConversionFailure(
                 3,
                 rusqlite::types::Type::Text,
