@@ -1,8 +1,8 @@
 mod data;
 mod game;
+mod middleware;
 mod routes;
 mod state;
-mod middleware;
 
 use crate::{game::round_manager, state::AppState};
 
