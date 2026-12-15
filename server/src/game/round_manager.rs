@@ -20,7 +20,7 @@ impl Round<'_> {
 
 pub struct RoundManager {
     locations: Vec<Location>,
-    location_index: usize,
+    //    location_index: usize,
     rand: Rng,
 }
 
@@ -32,7 +32,7 @@ impl RoundManager {
 
         Ok(RoundManager {
             locations,
-            location_index: 0,
+            //           location_index: 0,
             rand: Rng::with_seed(80085),
         })
     }
@@ -41,25 +41,25 @@ impl RoundManager {
         &self.locations
     }
 
-    pub fn get_location_index(&self) -> usize {
-        self.location_index
-    }
+    //    pub fn get_location_index(&self) -> usize {
+    //        self.location_index
+    //    }
 
     pub fn get_rand(&self) -> &Rng {
         &self.rand
     }
 
-    pub fn get_current_round(&self) -> Round<'_> {
+    pub fn get_current_round(&self, location_index: usize) -> Round<'_> {
         Round {
-            location: &self.locations[self.location_index],
+            location: &self.locations[location_index],
         }
     }
 
-    pub fn increment_location_index(&mut self) {
-        self.location_index = (self.location_index + 1) % self.locations.len();
+    pub fn increment_location_index(&mut self, location_index: usize) -> usize {
+        (location_index + 1) % self.locations.len()
     }
 
-    pub fn randomize_location_index(&mut self) {
-        self.location_index = self.rand.usize(0..self.locations.len());
+    pub fn randomize_location_index(&mut self) -> usize {
+        self.rand.usize(0..self.locations.len())
     }
 }
