@@ -62,7 +62,7 @@ pub fn create_user_table(conn: &Connection) -> Result<()> {
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         username TEXT NOT NULL UNIQUE COLLATE NOCASE CHECK (length(trim(username)) BETWEEN 3 AND 20),
         password_hash TEXT NOT NULL CHECK (length(password_hash)>0),
-        role TEXT NOT NULL DEFAULT 'player' CHECK (role IN ('player' , 'admin'
+        role TEXT NOT NULL DEFAULT 'player' CHECK (role IN ('player' , 'admin'))
     )",
     [],
     )?;
@@ -75,7 +75,7 @@ pub fn insert_user(
     password_hash: &StoredPasswordHash,
 ) -> Result<i64> {
     conn.execute(
-        "INSERT INTO user (username, parsed_hash, role) VALUES (?1, ?2, 'player'",
+        "INSERT INTO users (username, password_hash, role) VALUES (?1, ?2, 'player')",
         params![username.trim(), password_hash.0],
     )?;
     Ok(conn.last_insert_rowid())
@@ -105,17 +105,90 @@ pub fn get_user_by_username(conn: &Connection, username: &str) -> Result<User> {
 
 pub fn set_user_role(conn: &Connection, username: &str, role: UserRole) -> Result<bool> {
     let row_affected = conn.execute(
-        "UPDATE user SET role = ?1 WHERE username = ?2",
+        "UPDATE users SET role = ?1 WHERE username = ?2",
         params![role.as_str(), username.trim()],
     )?;
     Ok(row_affected > 0)
 }
 
 #[cfg(test)]
-use super::*;
+mod tests {
+    use super::*;
 
-mod test {}
-#[test]
-fn correct_password_verifies() {
-    //let StoredPasswordHash = "12345678";
+    fn memory_db() -> Connection {
+        let conn = Connection::open_in_memory().unwrap();
+        create_user_table(&conn).unwrap();
+        conn
+    }
+
+    fn is_constraint_violation<T>(result: &Result<T>) -> bool {
+        matches!(
+            result,
+            Err(rusqlite::Error::SqliteFailure(e, _))
+                if e.code == rusqlite::ErrorCode::ConstraintViolation
+        )
+    }
+
+    #[test]
+    fn password_hash_verifies_correct_password_and_rejects_wrong_one() {
+        let hash = StoredPasswordHash::hash("sicheresPasswort123").unwrap();
+        assert!(hash.verify("sicheresPasswort123"));
+        assert!(!hash.verify("falschesPasswort"));
+        assert!(!hash.verify(""));
+    }
+
+    #[test]
+    fn same_password_produces_different_salted_hashes() {
+        let hash1 = StoredPasswordHash::hash("campus2026").unwrap();
+        let hash2 = StoredPasswordHash::hash("campus2026").unwrap();
+        assert_ne!(hash1.0, hash2.0);
+    }
+
+    #[test]
+    fn insert_and_get_user_defaults_to_player() {
+        let conn = memory_db();
+        let hash = StoredPasswordHash::hash("geheim123").unwrap();
+
+        let id = insert_user(&conn, "  Lukas  ", &hash).unwrap();
+        let user = get_user_by_username(&conn, "lukas").unwrap();
+
+        assert_eq!(user.id, id);
+        assert_eq!(user.username, "Lukas");
+        assert_eq!(user.role, UserRole::Player);
+        assert!(user.password_hash.verify("geheim123"));
+    }
+
+    #[test]
+    fn duplicate_username_case_insensitive_is_rejected() {
+        let conn = memory_db();
+        let hash = StoredPasswordHash::hash("geheim123").unwrap();
+
+        insert_user(&conn, "CampusHero", &hash).unwrap();
+        let duplicate = insert_user(&conn, "campushero", &hash);
+
+        assert!(is_constraint_violation(&duplicate));
+    }
+
+    #[test]
+    fn too_short_or_blank_username_is_rejected() {
+        let conn = memory_db();
+        let hash = StoredPasswordHash::hash("geheim123").unwrap();
+
+        assert!(is_constraint_violation(&insert_user(&conn, "ab", &hash)));
+        assert!(is_constraint_violation(&insert_user(&conn, "   ", &hash)));
+    }
+
+    #[test]
+    fn set_user_role_promotes_to_admin() {
+        let conn = memory_db();
+        let hash = StoredPasswordHash::hash("geheim123").unwrap();
+
+        insert_user(&conn, "AdminUser", &hash).unwrap();
+        assert!(set_user_role(&conn, "adminuser", UserRole::Admin).unwrap());
+
+        let updated = get_user_by_username(&conn, "AdminUser").unwrap();
+        assert_eq!(updated.role, UserRole::Admin);
+
+        assert!(!set_user_role(&conn, "unbekannt", UserRole::Admin).unwrap());
+    }
 }
