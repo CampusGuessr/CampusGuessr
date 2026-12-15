@@ -1,5 +1,6 @@
 mod data;
 mod game;
+mod middleware;
 mod routes;
 mod state;
 
