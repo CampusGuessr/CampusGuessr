@@ -16,6 +16,8 @@ campusguessr_db = { path = "crates/campusguessr_db" }
 anyhow = "1.0.105"
 tower-sessions = "0.15.0"
 time = "0.3.55"
+axum-extra = { version = "0.12.6", features = ["cookie"] }
+uuid = { version = "1.29.3", features = ["v4"] }
 
 [workspace]
 members = ["crates/campusguessr_db", "crates/db-admin"]
