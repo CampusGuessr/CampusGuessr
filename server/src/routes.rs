@@ -1,20 +1,24 @@
+//local imports
 use crate::LOCATION_INDEX_KEY;
 use crate::game::GuessResults;
 use crate::state::AppState;
 use crate::{LocationIndex, data::LatLng};
+use campusguessr_db::sessions;
+
+//other imports
 use axum::{
     Json, Router,
     extract::State,
     http::StatusCode,
     routing::{get, post},
 };
+use axum_extra::extract::CookieJar;
 use serde::Serialize;
 use std::path::Path;
 use tower_http::services::ServeDir;
-use tower_sessions::MemoryStore;
-use tower_sessions::{Session, SessionManagerLayer};
+use tower_sessions::Session;
 
-pub fn app(state: AppState, session_layer: SessionManagerLayer<MemoryStore>) -> Router {
+pub fn app(state: AppState) -> Router {
     Router::new()
         .route("/api/next_round", post(increment_round_index))
         .route("/api/random_round", post(random_round_index))
@@ -23,7 +27,6 @@ pub fn app(state: AppState, session_layer: SessionManagerLayer<MemoryStore>) -> 
         //pictures can be accessed in html by using /pictures/"name"
         .nest_service("/pictures", ServeDir::new("data/photos"))
         .fallback_service(ServeDir::new(require_client_dir()))
-        .layer(session_layer)
         .with_state(state)
 }
 
@@ -44,19 +47,19 @@ pub struct ReturnedRound {
 }
 
 async fn get_current_round_image(
-    session: Session,
+    cookie_jar: CookieJar,
     State(state): State<AppState>,
 ) -> Result<Json<ReturnedRound>, StatusCode> {
-    let index: LocationIndex = session
-        .get(LOCATION_INDEX_KEY)
-        .await
-        .unwrap()
-        .unwrap_or_default();
+    let (session, cookie_jar) = state
+        .get_or_generate_cookie(cookie_jar)
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    let index = usize::try_from(session.file_id).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
     let rmanager = state
         .roundmanager
         .lock()
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
-    let round = rmanager.get_current_round(index.0);
+    let round = rmanager.get_current_round(index);
     let location = round.get_location();
     let file_name = location
         .file_path
@@ -69,55 +72,87 @@ async fn get_current_round_image(
 }
 
 async fn increment_round_index(
-    session: Session,
     State(state): State<AppState>,
-) -> Result<StatusCode, StatusCode> {
-    let index: LocationIndex = session
-        .get(LOCATION_INDEX_KEY)
-        .await
-        .unwrap()
-        .unwrap_or_default();
-    let new_index = state
-        .roundmanager
-        .lock()
-        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
-        .increment_location_index(index.0);
-    session.insert(LOCATION_INDEX_KEY, new_index).await.unwrap();
+    cookie_jar: CookieJar,
+) -> Result<(CookieJar, StatusCode), StatusCode> {
+    let (session, cookie_jar) = state
+        .get_or_generate_cookie(cookie_jar)
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    let index = usize::try_from(session.file_id).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
-    Ok(StatusCode::NO_CONTENT)
+    let new_index = i64::try_from(
+        state
+            .roundmanager
+            .lock()
+            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+            .increment_location_index(index),
+    )
+    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+    let conn = state
+        .session_db
+        .lock()
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+    sessions::set_round(&conn, &session.id, new_index)
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+    Ok((cookie_jar, StatusCode::NO_CONTENT))
 }
 
 async fn random_round_index(
-    session: Session,
     State(state): State<AppState>,
-) -> Result<StatusCode, StatusCode> {
-    let new_index = state
-        .roundmanager
-        .lock()
-        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
-        .randomize_location_index();
-    session.insert(LOCATION_INDEX_KEY, new_index).await.unwrap();
+    cookie_jar: CookieJar,
+) -> Result<(CookieJar, StatusCode), StatusCode> {
+    let (session, cookie_jar) = state
+        .get_or_generate_cookie(cookie_jar)
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
-    Ok(StatusCode::NO_CONTENT)
+    let new_index = i64::try_from(
+        state
+            .roundmanager
+            .lock()
+            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+            .randomize_location_index(),
+    )
+    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+    let conn = state
+        .session_db
+        .lock()
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+    sessions::set_round(&conn, &session.id, new_index)
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+    Ok((cookie_jar, StatusCode::NO_CONTENT))
 }
 
 async fn submit_guess(
-    session: Session,
+    cookie_jar: CookieJar,
     State(state): State<AppState>,
     Json(guessed_coordinates): Json<LatLng>,
-) -> Result<Json<GuessResults>, StatusCode> {
-    let index: LocationIndex = session
-        .get(LOCATION_INDEX_KEY)
-        .await
-        .unwrap()
-        .unwrap_or_default();
+) -> Result<(CookieJar, Json<GuessResults>), StatusCode> {
+    let (session, cookie_jar) = state
+        .get_or_generate_cookie(cookie_jar)
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    let index = usize::try_from(session.file_id).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
     let rmanager = state
         .roundmanager
         .lock()
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
-    let round = rmanager.get_current_round(index.0);
+    let round = rmanager.get_current_round(index);
 
     let result = round.evaluate_guess(guessed_coordinates);
-    Ok(Json(result))
+
+    let conn = state
+        .session_db
+        .lock()
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+    sessions::mark_answered(&conn, &session.id).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+    Ok((cookie_jar, Json(result)))
 }
