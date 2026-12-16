@@ -28,7 +28,7 @@ pub fn app(state: AppState, session_layer: SessionManagerLayer<MemoryStore>) -> 
 }
 
 fn require_client_dir() -> &'static Path {
-    let path = Path::new("client/");
+    let path = Path::new("client/dist");
     if !path.is_dir() {
         panic!(
             "client directory {} does not exist, cannot display website",

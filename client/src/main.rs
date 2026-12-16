@@ -1,0 +1,25 @@
+mod pages;
+
+use leptos::prelude::*;
+use leptos_router::{
+    components::{Route, Router, Routes},
+    path,
+};
+
+use crate::pages::Home;
+
+fn main() {
+    leptos::mount::mount_to_body(App);
+}
+
+fn App() -> impl IntoView {
+    view! {
+        <Router>
+            <main>
+                <Routes fallback=|| "Not found.">
+                    <Route path=path!("/") view=Home />
+                </Routes>
+            </main>
+        </Router>
+    }
+}

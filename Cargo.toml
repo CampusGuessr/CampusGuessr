@@ -19,7 +19,7 @@ tower-sessions = "0.15.0"
 time = "0.3.55"
 
 [workspace]
-members = ["crates/campusguessr_db", "crates/db-admin"]
+members = ["client","crates/campusguessr_db", "crates/db-admin"]
 
 [workspace.dependencies]
 rusqlite = { version = "0.43.0", features = ["bundled"] }
