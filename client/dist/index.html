@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+  <head>
+      <link rel="stylesheet" href="/style-79cf012ebed712a7.css" integrity="sha384-AYzzTogpROQbWVnCLRXaOW4TmFTzIDG2XLJG1uG24lUmTW8LRVE4wwuJq3surJUG"/>
+  <link rel="modulepreload" href="/client-4941a1af68d33507.js" crossorigin="anonymous" integrity="sha384-62eg+AAitlKzHk1OFe27nZ2S/QECYtkRPp13cCgADlsK7X4U+ocprJYMQ5XEq2G2"><link rel="preload" href="/client-bc011b5510eb0d5a_bg.wasm" crossorigin="anonymous" integrity="sha384-MAynwUhkX4/s9U+OMTu8cj7F6kfIgNfuEyHTU/kyymqZ73N0SY9/KLPkvkTxCnPp" as="fetch" type="application/wasm"></head>
+  <body>
+<script type="module">
+import init, * as bindings from '/client-4941a1af68d33507.js';
+
+const wasm = await init({ module_or_path: '/client-bc011b5510eb0d5a_bg.wasm' });
+
+
+window.wasmBindings = bindings;
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script></body>
+</html>
