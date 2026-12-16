@@ -3,7 +3,6 @@ mod game;
 mod routes;
 mod state;
 
-use serde::{Deserialize, Serialize};
 use std::path::Path;
 
 use crate::{game::round_manager, state::AppState};

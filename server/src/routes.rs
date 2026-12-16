@@ -1,8 +1,7 @@
 //local imports
-use crate::LOCATION_INDEX_KEY;
+use crate::data::LatLng;
 use crate::game::GuessResults;
 use crate::state::AppState;
-use crate::{LocationIndex, data::LatLng};
 use campusguessr_db::sessions;
 
 //other imports
@@ -16,7 +15,6 @@ use axum_extra::extract::CookieJar;
 use serde::Serialize;
 use std::path::Path;
 use tower_http::services::ServeDir;
-use tower_sessions::Session;
 
 pub fn app(state: AppState) -> Router {
     Router::new()
@@ -50,7 +48,7 @@ async fn get_current_round_image(
     cookie_jar: CookieJar,
     State(state): State<AppState>,
 ) -> Result<Json<ReturnedRound>, StatusCode> {
-    let (session, cookie_jar) = state
+    let (session, _cookie_jar) = state
         .get_or_generate_cookie(cookie_jar)
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
     let index = usize::try_from(session.file_id).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
