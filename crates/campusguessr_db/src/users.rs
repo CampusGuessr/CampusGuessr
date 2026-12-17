@@ -103,7 +103,7 @@ pub fn get_user_by_username(conn: &Connection, username: &str) -> Result<User> {
     })
 }
 
-pub fn get_user_by_id(conn: &Connection, id: i64) -> Result<User>{
+pub fn get_user_by_id(conn: &Connection, id: i64) -> Result<User> {
     let mut stmt =
         conn.prepare("SELECT id, username, password_hash, role FROM users WHERE id = ?1 ")?;
     stmt.query_row(params![id], |row| {

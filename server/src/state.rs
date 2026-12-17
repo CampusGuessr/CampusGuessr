@@ -1,6 +1,6 @@
 use crate::game::round_manager::{self, RoundManager};
-use std::sync::{Arc, Mutex};
 use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
 use tokio::sync::Semaphore;
 
 #[derive(Clone)]
@@ -11,7 +11,7 @@ pub struct AppState {
 }
 
 impl AppState {
-    pub fn new(roundmanager: round_manager::RoundManager, db_path:PathBuf) -> Self {
+    pub fn new(roundmanager: round_manager::RoundManager, db_path: PathBuf) -> Self {
         Self {
             roundmanager: Arc::new(Mutex::new(roundmanager)),
             db_path,

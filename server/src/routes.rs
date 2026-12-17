@@ -19,7 +19,6 @@ pub fn app(state: AppState) -> Router {
         .route("/api/login", post(login))
         .route("/api/logout", post(logout))
         .route("/api/me", post(me))
-
         .route("/api/next_round", post(increment_round_index))
         .route("/api/random_round", post(random_round_index))
         .route("/api/current_round_image", get(get_current_round_image))

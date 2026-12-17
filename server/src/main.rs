@@ -20,10 +20,7 @@ async fn main() {
     let rmanager = round_manager::RoundManager::new(locations);
 
     //initialize server
-    let state = AppState::new(
-        rmanager.expect("no locations in location_vector"),
-        db_path
-        );
+    let state = AppState::new(rmanager.expect("no locations in location_vector"), db_path);
 
     let app = routes::app(state);
 
