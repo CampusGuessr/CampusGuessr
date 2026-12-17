@@ -6,3 +6,4 @@ edition = "2024"
 [dependencies]
 argon2 = "0.6.0"
 rusqlite = { workspace = true }
+serde = { version = "1.0", features = ["derive"] }

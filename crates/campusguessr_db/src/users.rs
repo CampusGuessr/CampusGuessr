@@ -4,11 +4,11 @@ use argon2::{
 };
 
 use rusqlite::{Connection, Result, params};
-
+use serde::Serialize;
 #[derive(Clone, PartialEq, Eq)]
 pub struct StoredPasswordHash(pub String);
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize)]
 pub enum UserRole {
     Player,
     Admin,
