@@ -11,8 +11,15 @@ use serde::Serialize;
 use std::path::Path;
 use tower_http::services::ServeDir;
 
+use crate::middleware::login::{login, logout, me, register}; //TODO login, logout, me, register
+
 pub fn app(state: AppState) -> Router {
     Router::new()
+        .route("/api/register", post(register))
+        .route("/api/login", post(login))
+        .route("/api/logout", post(logout))
+        .route("/api/me", post(me))
+
         .route("/api/next_round", post(increment_round_index))
         .route("/api/random_round", post(random_round_index))
         .route("/api/current_round_image", get(get_current_round_image))

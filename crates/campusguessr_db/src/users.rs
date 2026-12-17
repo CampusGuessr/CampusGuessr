@@ -103,6 +103,28 @@ pub fn get_user_by_username(conn: &Connection, username: &str) -> Result<User> {
     })
 }
 
+pub fn get_user_by_id(conn: &Connection, id: i64) -> Result<User>{
+    let mut stmt =
+        conn.prepare("SELECT id, username, password_hash, role FROM users WHERE id = ?1 ")?;
+    stmt.query_row(params![id], |row| {
+        let role_str: String = row.get(3)?;
+        let role = UserRole::from_db_str(&role_str).ok_or_else(|| {
+            rusqlite::Error::FromSqlConversionFailure(
+                3,
+                rusqlite::types::Type::Text,
+                format!("Ungültige Rolle in DB: {role_str}").into(),
+            )
+        })?;
+
+        Ok(User {
+            id: row.get(0)?,
+            username: row.get(1)?,
+            password_hash: StoredPasswordHash(row.get(2)?),
+            role,
+        })
+    })
+}
+
 pub fn set_user_role(conn: &Connection, username: &str, role: UserRole) -> Result<bool> {
     let row_affected = conn.execute(
         "UPDATE users SET role = ?1 WHERE username = ?2",
