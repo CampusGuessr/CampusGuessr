@@ -62,4 +62,16 @@ impl RoundManager {
     pub fn randomize_location_index(&mut self) -> usize {
         self.rand.usize(0..self.locations.len())
     }
+
+    pub fn multiple_random_rounds(&mut self, amount: usize) -> Option<Vec<usize>> {
+        let rounds = self
+            .rand
+            .choose_multiple(0..self.get_locations().len(), amount);
+
+        if rounds.len() < amount {
+            return None;
+        }
+
+        Some(rounds)
+    }
 }
