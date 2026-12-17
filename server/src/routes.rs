@@ -1,7 +1,7 @@
 //local imports
-use crate::data::LatLng;
 use crate::game::GuessResults;
 use crate::state::AppState;
+use crate::{data::LatLng, game::gamemodes::MultipleRounds};
 use campusguessr_db::sessions;
 
 //other imports
@@ -153,4 +153,18 @@ async fn submit_guess(
     sessions::mark_answered(&conn, &session.id).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
     Ok((cookie_jar, Json(result)))
+}
+
+async fn gamemode_start_game(
+    cookie_jar: CookieJar,
+    State(state): State<AppState>,
+) -> Result<(CookieJar, StatusCode), StatusCode> {
+    todo!();
+}
+
+async fn gamemode_get_game(
+    cookie_jar: CookieJar,
+    State(state): State<AppState>,
+) -> Result<(CookieJar, Json<MultipleRounds>), StatusCode> {
+    todo!();
 }
