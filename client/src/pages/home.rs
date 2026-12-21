@@ -1,5 +1,12 @@
 use leptos::prelude::*;
-
+#[component]
 pub fn Home() -> impl IntoView {
-    view! { <p class:blue>"Hello, world! Welcome to CampusGuessr!"</p> }
+    view! { <div class = "home">
+        <h1>"CampusGuessr"</h1>
+        <div class="home-menu">
+            <button>"Start Game"</button>
+            <button>"Login"</button>
+            <button>"Settings"</button>
+        </div>
+    </div> }
 }
