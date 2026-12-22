@@ -3,18 +3,22 @@ use leptos::prelude::*;
 pub fn Home() -> impl IntoView {
     view! {
         <div class="home">
-        <header class="home-top">
-            <MenuButton label="Settings"/>
-            <MenuButton label="Login"/>
-        </header>
-        <div class="home-center">
-            <img src="/assets/pinny.png" alt="Pinny" class="home-pinny"/>
-            <h1 class="home-title">"CampusGuessr"</h1>
-            <div class="home-menu">
-                <MenuButton label="Start Game"/>
+            <header class="home-top">
+                <MenuButton label="Settings"/>
+                <MenuButton label="Login"/>
+            </header>
+            <div class="home-center">
+                <img src="/assets/pinny.png" alt="Pinny" class="home-pinny"/>
+                <h1 class="home-title">
+                    <span class="title-first">Campus</span>
+                    <span class="title-second">Guessr</span>
+                </h1>
+                <div class="home-menu">
+                    <MenuButton label="Play"/>
+                </div>
             </div>
         </div>
-    </div> }
+}
 }
 
 #[component]
