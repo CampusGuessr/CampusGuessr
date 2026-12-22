@@ -1,9 +1,9 @@
 use leptos::prelude::*;
 #[component]
 pub fn Home() -> impl IntoView {
-    view! { 
+    view! {
             <div class="home">
-        <h1>"CampusGuessr"</h1>
+        <h1 class="home-title">"CampusGuessr"</h1>
         <div class="home-menu">
             <MenuButton label="Start Game"/>
             <MenuButton label="Login"/>
@@ -15,6 +15,6 @@ pub fn Home() -> impl IntoView {
 #[component]
 fn MenuButton(#[prop(into)] label: String) -> impl IntoView {
     view! {
-        <button class = "home-button">{label}</button>
-     }
+       <button class = "home-button">{label}</button>
+    }
 }
