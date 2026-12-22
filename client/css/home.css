@@ -1,3 +1,6 @@
-.home { min-height: 100dvh; display:flex; flex-direction: column; justify-content: center; align-items: center; gap: 2rem; }
-.home-title { margin: 0; font-size: 9rem; text-align: center; }
+.home { min-height: 100dvh; display:flex; flex-direction: column; justify-content: center; align-items: center; gap: 2rem; padding:1rem; box-sizing: border-box; }
+.home-title { margin: 0; font-size: clamp(2rem, 6vw, 3.5rem); text-align: center; }
 body:has(.home) { margin: 0; }
+.home-menu { display: flex; flex-direction: column; gap: 1rem; width: min(100%,20rem); }
+.home-button { padding: 0.9rem 1.5rem; font-size: clamp(1rem, 4vw, 1.5rem); border-radius: 0.5rem; border: 2px solid #000000; background-color: #288122; color: rgb(255, 255, 255); cursor: pointer; transition: background-color 0.3s ease; }
+.home-button:hover { background-color: #023802;}
