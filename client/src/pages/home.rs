@@ -3,6 +3,7 @@ use leptos::prelude::*;
 pub fn Home() -> impl IntoView {
     view! {
             <div class="home">
+            <img src="/assets/pinny.png" alt="Pinny" class="home-pinny"/>
         <h1 class="home-title">"CampusGuessr"</h1>
         <div class="home-menu">
             <MenuButton label="Start Game"/>
