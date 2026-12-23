@@ -13,4 +13,4 @@ body:has(.home) { margin: 0; }
 .home-top-button {min-height: 2.75rem; background: none; border: 2px solid #000000; display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; padding: 0.25rem; cursor: pointer; border-radius: 0.5rem; transition: background-color 0.3s ease; }
 .home-top-button svg { height: 1.5rem; width: 1.5rem; }
 .home-top-button:hover { background-color: #00883b4b; }
-
+.home-top-button:focus-visible, .home-button:focus-visible { outline: 2px solid #00883A; outline-offset: 2px;}
