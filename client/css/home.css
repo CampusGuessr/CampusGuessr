@@ -4,9 +4,13 @@
 .home-title-second { color: #00883A; }
 body:has(.home) { margin: 0; }
 .home-menu { display: flex; flex-direction: column; gap: 1rem; width: min(100%,20rem); }
-.home-button { padding: 0.9rem 1.5rem; font-size: clamp(1rem, 4vw, 1.5rem); border-radius: 0.5rem; border: 2px solid #000000; background-color: #00883A; color: #000000; cursor: pointer; transition: background-color 0.3s ease; }
+.home-button { padding: 0.9rem 0.9rem; font-size: clamp(1rem, 4vw, 1.5rem); border-radius: 0.5rem; border: 2px solid #000000; background: none; color: #000000; cursor: pointer; transition: background-color 0.3s ease; }
+.home-button svg { height: 1.5rem; width: 1.5rem; margin-right: 0.5rem; }
 .home-button:hover { background-color: #00883b4b;}
 .home-pinny { height: 10rem; width: auto; }
 .home-center{ flex:1; display:flex; flex-direction: column; justify-content:center; align-items:center; gap: 1rem; }
 .home-top{ display:flex; flex-direction: row; justify-content:space-between; align-items:center; gap: 1rem; }
-.home-top svg { height: 1.75rem; width: auto; }
+.home-top-button {min-height: 2.75rem; background: none; border: 2px solid #000000; display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; padding: 0.25rem; cursor: pointer; border-radius: 0.5rem; transition: background-color 0.3s ease; }
+.home-top-button svg { height: 1.5rem; width: 1.5rem; }
+.home-top-button:hover { background-color: #00883b4b; }
+

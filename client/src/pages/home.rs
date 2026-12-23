@@ -10,7 +10,10 @@ pub fn Home() -> impl IntoView {
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                         </svg>
                     </TopButton>
-                <TopButton label="Login">"Login"</TopButton>
+                <TopButton label="Login"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15M12 9l3 3m0 0-3 3m3-3H2.25" />
+                        </svg>
+                    </TopButton>
             </header>
             <div class="home-center">
                 <img src="/assets/pinny.png" alt="Pinny" class="home-pinny"/>
@@ -19,7 +22,11 @@ pub fn Home() -> impl IntoView {
                     <span class="home-title-second">"Guessr"</span>
                 </h1>
                 <div class="home-menu">
-                    <MenuButton label="Play"/>
+                    <MenuButton label="Play">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z" />
+                        </svg>
+                </MenuButton>
                 </div>
             </div>
         </div>
@@ -27,9 +34,9 @@ pub fn Home() -> impl IntoView {
 }
 
 #[component]
-fn MenuButton(#[prop(into)] label: String) -> impl IntoView {
+fn MenuButton(#[prop(into)] label: String, children: Children) -> impl IntoView {
     view! {
-       <button class = "home-button">{label}</button>
+       <button class = "home-button" aria-label=label>{children()}</button>
     }
 }
 
